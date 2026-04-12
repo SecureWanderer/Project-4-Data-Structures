@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project 4 Data Structures", "Project 4 Data Structures\Project 4 Data Structures.csproj", "{DB16F0E6-7D5E-4849-BC95-FE9049932EAF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DB16F0E6-7D5E-4849-BC95-FE9049932EAF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DB16F0E6-7D5E-4849-BC95-FE9049932EAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DB16F0E6-7D5E-4849-BC95-FE9049932EAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DB16F0E6-7D5E-4849-BC95-FE9049932EAF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
