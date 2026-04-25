@@ -1,9 +1,9 @@
 ﻿namespace Project_4_Data_Structures;
 
-class Program
+internal class Program
 {
-    static void Main(string[] args)
+    private static void Main(string[] args)
     {
-        Console.WriteLine("Hello, World!");
+        var book = new Book("The Whole Book", "Johnny",2,"Apple Seed Publishing");
     }
 }
