@@ -123,8 +123,8 @@ internal class Library
     /// </summary>
     internal void PrintTitleTree()
     {
-        booksAuthorSorted.InOrderPrint();
-        Console.WriteLine("Above is sorted by Author (In order traversal).");
+        booksTitleSorted.InOrderPrint();
+        Console.WriteLine("Above is sorted by Title (In order traversal).");
     }
     
     /// <summary>
@@ -132,8 +132,8 @@ internal class Library
     /// </summary>
     internal void PrintAuthorTree()
     {
-        booksTitleSorted.InOrderPrint();
-        Console.WriteLine("Above is sorted by Title (In order traversal).");
+        booksAuthorSorted.InOrderPrint();
+        Console.WriteLine("Above is sorted by Author (In order traversal).");
     }
     
     /// <summary>
