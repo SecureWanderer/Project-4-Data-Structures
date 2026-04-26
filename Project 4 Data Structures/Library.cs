@@ -105,17 +105,21 @@ internal class Library
     /// </summary>
     internal void PrintTrees()
     {
+        //Added the three \n's to handle situations where Clear just does not work...
         PrintTitleTree();
         Console.WriteLine("Press any key to continue...");
         Console.ReadKey();
+        Console.WriteLine("\n \n \n \n \n");
         Console.Clear();
         PrintAuthorTree();
         Console.WriteLine("Press any key to continue...");
         Console.ReadKey();
+        Console.WriteLine("\n \n \n \n \n");
         Console.Clear();
         PrintPublisherTree();
         Console.WriteLine("Press any key to continue...");
         Console.ReadKey();
+        Console.WriteLine("\n \n \n \n \n");
     }
 
     /// <summary>
