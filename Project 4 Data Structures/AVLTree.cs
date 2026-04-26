@@ -3,6 +3,7 @@
  * https://www.geeksforgeeks.org/dsa/insertion-in-an-avl-tree/
  * https://www.geeksforgeeks.org/dsa/deletion-in-an-avl-tree/
  * https://claude.ai/share/f12d8adc-639f-4b7a-a7bc-c714fa6d6bb9
+ * https://www.geeksforgeeks.org/dsa/inorder-traversal-of-binary-tree/
  */
 
 namespace Project_4_Data_Structures;
@@ -12,6 +13,10 @@ internal class AVLTree
     // Good alternative for const if you need to set it after compile.
     private readonly IComparer<Book> _comparer;
 
+    /// <summary>
+    /// Creates an empty AVL Tree.
+    /// </summary>
+    /// <param name="comparer">Determines the order of the tree. Can utilize TitleComparer, AuthorComparer, or PublisherComparer</param>
     internal AVLTree(IComparer<Book> comparer)
     {
         _comparer = comparer;
@@ -31,6 +36,11 @@ internal class AVLTree
         return node.Height;
     }
 
+    /// <summary>
+    /// Computes the balance factor of a node
+    /// </summary>
+    /// <param name="node">Node object whose balance factor is being computed.</param>
+    /// <returns></returns>
     internal int GetBalance(Node? node)
     {
         if (node == null) return 0;
@@ -39,7 +49,7 @@ internal class AVLTree
     }
 
     /// <summary>
-    ///     Handles updating the height of a node.
+    /// Handles updating the height of a node.
     /// </summary>
     /// <param name="node">Node object that is being updated.</param>
     internal void UpdateHeight(Node node)
@@ -47,6 +57,12 @@ internal class AVLTree
         node.Height = 1 + Math.Max(GetHeight(node.Left), GetHeight(node.Right));
     }
 
+    
+    /// <summary>
+    /// Performs a right rotation around the given Subtree root Node object.
+    /// </summary>
+    /// <param name="oldRoot">The root Node object that is being rotated around.</param>
+    /// <returns>The new root Node object for the Subtree</returns>
     internal Node RightRotate(Node oldRoot)
     {
         var newRoot = oldRoot.Left!;
@@ -63,6 +79,11 @@ internal class AVLTree
         return newRoot;
     }
 
+    /// <summary>
+    /// Performs a left rotation around the given Subtree root Node object.
+    /// </summary>
+    /// <param name="oldRoot">The root Node object that is being rotated around.</param>
+    /// <returns>The new root Node object for the Subtree</returns>
     internal Node LeftRotate(Node oldRoot)
     {
         var newRoot = oldRoot.Right!;
@@ -83,13 +104,11 @@ internal class AVLTree
     ///     Inserts a Book object into the tree.
     /// </summary>
     /// <param name="book">The Book object to be inserted.</param>
-    /// <returns>True of successful, otherwise returns false</returns>
+    /// <returns>True of successful; otherwise returns false</returns>
     internal bool Insert(Book book)
     {
-        // I am aware that this is bad because it doubles the complexity but because I know it is bad makes it not bad. :)
-        if (Search(book) != null) return false;
-        Root = InsertLogic(Root, book);
-        return true;
+        Root = InsertLogic(Root, book, out var isInserted);
+        return isInserted;
     }
 
     /// <summary>
@@ -98,11 +117,16 @@ internal class AVLTree
     /// </summary>
     /// <param name="node">The Node object being evaluated.</param>
     /// <param name="book">The Book object being inserted.</param>
-    /// <returns>Root of the subtree after insertion and rebalancing. Will be a Node object.</returns>
-    private Node InsertLogic(Node? node, Book book)
+    /// <param name="isInserted"></param>
+    /// <returns>Root of the Subtree after insertion and rebalancing. Will be a Node object.</returns>
+    private Node InsertLogic(Node? node, Book book, out bool isInserted)
     {
         // Logic for when the tree is empty.
-        if (node == null) return new Node(book);
+        if (node == null)
+        {
+            isInserted = true;
+            return new Node(book);
+        }
 
         /*
          * Had to learn how to use IComparer.
@@ -113,13 +137,20 @@ internal class AVLTree
         var compare = _comparer.Compare(book, node.Book);
         // If book is less than the other book in the current node go left
         if (compare < 0)
-            node.Left = InsertLogic(node.Left, book);
+        {
+            node.Left = InsertLogic(node.Left, book, out isInserted);
+        }
         // If book is greater than the other book in the current node go right
         else if (compare > 0)
-            node.Right = InsertLogic(node.Right, book);
-        // Handles case of duplicate books
+        {
+            node.Right = InsertLogic(node.Right, book, out isInserted);
+        }
+        // Handles case of duplicate books (Will be rejected)
         else
+        {
+            isInserted = false;
             return node;
+        }
 
         UpdateHeight(node);
 
@@ -148,10 +179,10 @@ internal class AVLTree
     }
 
     /// <summary>
-    ///     Finds min value node.
+    ///     Finds Node object with the minimum values in a Subtree.
     /// </summary>
-    /// <param name="node"></param>
-    /// <returns></returns>
+    /// <param name="node">The Node object being searched.</param>
+    /// <returns>The minimum Node object.</returns>
     private Node MinValueNode(Node node)
     {
         var current = node;
@@ -159,34 +190,49 @@ internal class AVLTree
 
         return current;
     }
-
+    
+    /// <summary>
+    /// Removes a Book object from the AVL tree.
+    /// </summary>
+    /// <param name="book">The Book object to be deleted.</param>
+    /// <returns>True if successful; otherwise false.</returns>
     internal bool Delete(Book book)
     {
-        // Same issue as insert.
-        if (Search(book) == null) return false;
-
-        Root = DeleteLogic(Root, book);
-        return true;
+        Root = DeleteLogic(Root, book, out var isDeleted);
+        return isDeleted;
     }
 
-    private Node? DeleteLogic(Node? node, Book book)
+    /// <summary>
+    /// The actual recursive logic being called by the Delete method. 
+    /// </summary>
+    /// <param name="node">The Node object being looked at.</param>
+    /// <param name="book">The Book objet to be deleted.</param>
+    /// <param name="isDeleted">Returns true if successful; otherwise returns false.</param>
+    /// <returns>Root of the Subtree after deletion and rebalancing. Will be a Node object.</returns>
+    private Node? DeleteLogic(Node? node, Book book, out bool isDeleted)
     {
-        if (node == null) return null;
+        if (node == null)
+        {
+            isDeleted = false;
+            return null;
+        }
 
         var compare = _comparer.Compare(book, node.Book);
         // If book is less than the other book in the current node go left
         if (compare < 0)
         {
-            node.Left = DeleteLogic(node.Left, book);
+            node.Left = DeleteLogic(node.Left, book, out isDeleted);
         }
         // If book is greater than the other book in the current node go right
         else if (compare > 0)
         {
-            node.Right = DeleteLogic(node.Right, book);
+            node.Right = DeleteLogic(node.Right, book, out isDeleted);
         }
         // The right node has been found. Need to find successor.
         else
         {
+            isDeleted = true;
+
             // One or no children.
             if (node.Left == null || node.Right == null)
             {
@@ -199,7 +245,7 @@ internal class AVLTree
             {
                 var successor = MinValueNode(node.Right);
                 node.Book = successor.Book;
-                node.Right = DeleteLogic(node.Right, successor.Book);
+                node.Right = DeleteLogic(node.Right, successor.Book, out isDeleted);
             }
         }
 
@@ -229,11 +275,22 @@ internal class AVLTree
         return node;
     }
 
+    /// <summary>
+    /// Searched for a Book object in the tree.
+    /// </summary>
+    /// <param name="book">The Book object that is being searched for</param>
+    /// <returns>The matching node if found; otherwise null.</returns>
     internal Node? Search(Book book)
     {
         return SearchLogic(Root, book);
     }
 
+    /// <summary>
+    /// The actual recursive logic being ran by the Search method.
+    /// </summary>
+    /// <param name="node">The current Node object being looked at.</param>
+    /// <param name="book">The Book object being searched for.</param>
+    /// <returns>The matching node if found; otherwise null.</returns>
     private Node? SearchLogic(Node? node, Book book)
     {
         if (node == null) return null;
@@ -243,4 +300,56 @@ internal class AVLTree
         // Keeps going down left or right
         return SearchLogic(compare < 0 ? node.Left : node.Right, book);
     }
+    
+    // The following is code that helps with proving that the AVLTree works
+
+    /// <summary>
+    /// Performs and In Order traversal and prints all nodes in that order.
+    /// </summary>
+    internal void InOrderPrint()
+    {
+        InOrderPrintLogic(Root);
+    }
+
+    /// <summary>
+    /// The actual recursive logic being ran by InOrderPrint method.
+    /// </summary>
+    /// <param name="node">The current Node object being looked at.</param>
+    private void InOrderPrintLogic(Node? node)
+    {
+        if (node == null)
+        {
+            return;
+        }
+        InOrderPrintLogic(node.Left);
+        node.Book.Print();
+        InOrderPrintLogic(node.Right);
+    }
+    
+    /// <summary>
+    /// Verifies if the tree is properly balanced.
+    /// </summary>
+    /// <returns>True if balanced; otherwise false.</returns>
+    internal bool IsBalanced()
+    {
+        return IsBalancedLogic(Root);
+    }
+
+    private bool IsBalancedLogic(Node? node)
+    {
+        if (node == null)
+        {
+            return true;
+        }
+
+        int balance = GetBalance(node);
+
+        if (balance > 1 || balance < -1)
+        {
+            return false;
+        }
+
+        return IsBalancedLogic(node.Left) && IsBalancedLogic(node.Right);
+    }
 }
+

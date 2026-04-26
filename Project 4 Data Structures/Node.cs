@@ -7,6 +7,10 @@ internal class Node
     internal Node? Left;
     internal Node? Right;
 
+    /// <summary>
+    /// Creates a Node with default height of 1.
+    /// </summary>
+    /// <param name="book"></param>
     internal Node(Book book)
     {
         Book = book;
