@@ -11,13 +11,14 @@ internal class AVLTree
 {
     // Good alternative for const if you need to set it after compile.
     private readonly IComparer<Book> _comparer;
-    internal Node? Root { get; private set; }
 
     internal AVLTree(IComparer<Book> comparer)
     {
         _comparer = comparer;
     }
-    
+
+    internal Node? Root { get; private set; }
+
     /// <summary>
     ///     Returns the height of a node. Better than using Node.Height because this will return a 0 when a node is null.
     /// </summary>
@@ -77,83 +78,65 @@ internal class AVLTree
 
         return newRoot;
     }
-    
+
     /// <summary>
-    /// Inserts a Book object into the tree.
+    ///     Inserts a Book object into the tree.
     /// </summary>
     /// <param name="book">The Book object to be inserted.</param>
     /// <returns>True of successful, otherwise returns false</returns>
     internal bool Insert(Book book)
     {
         // I am aware that this is bad because it doubles the complexity but because I know it is bad makes it not bad. :)
-        if (Search(book) != null)
-        {
-            return false;
-        }
+        if (Search(book) != null) return false;
         Root = InsertLogic(Root, book);
         return true;
     }
 
     /// <summary>
-    /// Recursive method that handles insertion logic. Handles all needed logic such as walking down and rebalancing. Duplicate books will not be added.
+    ///     Recursive method that handles insertion logic. Handles all needed logic such as walking down and rebalancing.
+    ///     Duplicate books will not be added.
     /// </summary>
     /// <param name="node">The Node object being evaluated.</param>
     /// <param name="book">The Book object being inserted.</param>
     /// <returns>Root of the subtree after insertion and rebalancing. Will be a Node object.</returns>
     private Node InsertLogic(Node? node, Book book)
     {
-        
         // Logic for when the tree is empty.
-        if (node == null)
-        {
-            return new Node(book);
-        }
-        
+        if (node == null) return new Node(book);
+
         /*
          * Had to learn how to use IComparer.
          * https://learn.microsoft.com/en-us/troubleshoot/developer/visualstudio/csharp/language-compilers/use-icomparable-icomparer
          * Seems like it will return a negative value for less than, positive for greater than, and a 0 for equal to.
          */
         // If book is less than the other book in the current node go left
-        int compare = _comparer.Compare(book, node.Book);
+        var compare = _comparer.Compare(book, node.Book);
         // If book is less than the other book in the current node go left
         if (compare < 0)
-        {
             node.Left = InsertLogic(node.Left, book);
-        }
         // If book is greater than the other book in the current node go right
         else if (compare > 0)
-        {
             node.Right = InsertLogic(node.Right, book);
-        }
         // Handles case of duplicate books
         else
-        {
             return node;
-        }
-        
+
         UpdateHeight(node);
 
-        int balance = GetBalance(node);
-        
+        var balance = GetBalance(node);
+
         // Left-Left Rotation Scenario
-        if (balance > 1 && _comparer.Compare(book, node.Left!.Book) < 0)
-        {
-            return RightRotate(node);
-        }
+        if (balance > 1 && _comparer.Compare(book, node.Left!.Book) < 0) return RightRotate(node);
         // Right-Right Rotation Scenario
-        if (balance < -1 && _comparer.Compare(book, node.Right!.Book) > 0)
-        {
-            return LeftRotate(node);
-        }
-        
+        if (balance < -1 && _comparer.Compare(book, node.Right!.Book) > 0) return LeftRotate(node);
+
         // Left-Right Rotation Scenario
         if (balance > 1 && _comparer.Compare(book, node.Left!.Book) > 0)
         {
             node.Left = LeftRotate(node.Left);
             return RightRotate(node);
         }
-        
+
         // Right-Left Rotation Scenario
         if (balance < -1 && _comparer.Compare(book, node.Right!.Book) < 0)
         {
@@ -165,28 +148,22 @@ internal class AVLTree
     }
 
     /// <summary>
-    /// Finds min value node.
+    ///     Finds min value node.
     /// </summary>
     /// <param name="node"></param>
     /// <returns></returns>
     private Node MinValueNode(Node node)
     {
         var current = node;
-        while (current.Left != null)
-        {
-            current = current.Left;
-        }
+        while (current.Left != null) current = current.Left;
 
         return current;
     }
-    
+
     internal bool Delete(Book book)
     {
         // Same issue as insert.
-        if (Search(book) == null)
-        {
-            return false;
-        }
+        if (Search(book) == null) return false;
 
         Root = DeleteLogic(Root, book);
         return true;
@@ -194,12 +171,9 @@ internal class AVLTree
 
     private Node? DeleteLogic(Node? node, Book book)
     {
-        if (node == null)
-        {
-            return null;
-        }
-        
-        int compare = _comparer.Compare(book, node.Book);
+        if (node == null) return null;
+
+        var compare = _comparer.Compare(book, node.Book);
         // If book is less than the other book in the current node go left
         if (compare < 0)
         {
@@ -218,42 +192,33 @@ internal class AVLTree
             {
                 node = node.Left ?? node.Right;
 
-                if (node == null)
-                {
-                    return null;
-                }
+                if (node == null) return null;
             }
             // Two children
             else
             {
-                Node successor = MinValueNode(node.Right);
+                var successor = MinValueNode(node.Right);
                 node.Book = successor.Book;
                 node.Right = DeleteLogic(node.Right, successor.Book);
             }
         }
-        
+
         UpdateHeight(node);
 
-        int balance = GetBalance(node);
-        
+        var balance = GetBalance(node);
+
         // Left-Left Rotation Scenario
-        if (balance > 1 && GetBalance(node.Left) >= 0)
-        {
-            return RightRotate(node);
-        }
+        if (balance > 1 && GetBalance(node.Left) >= 0) return RightRotate(node);
         // Right-Right Rotation Scenario
-        if (balance < -1 && GetBalance(node.Right) <= 0)
-        {
-            return LeftRotate(node);
-        }
-        
+        if (balance < -1 && GetBalance(node.Right) <= 0) return LeftRotate(node);
+
         // Left-Right Rotation Scenario
         if (balance > 1 && GetBalance(node.Left) < 0)
         {
             node.Left = LeftRotate(node.Left!);
             return RightRotate(node);
         }
-        
+
         // Right-Left Rotation Scenario
         if (balance < -1 && GetBalance(node.Right) > 0)
         {
@@ -271,18 +236,11 @@ internal class AVLTree
 
     private Node? SearchLogic(Node? node, Book book)
     {
-        if (node == null)
-        {
-            return null;
-        }
-        int compare = _comparer.Compare(book, node.Book);
+        if (node == null) return null;
+        var compare = _comparer.Compare(book, node.Book);
         // Has been found
-        if (compare == 0)
-        {
-            return node;
-        }
+        if (compare == 0) return node;
         // Keeps going down left or right
         return SearchLogic(compare < 0 ? node.Left : node.Right, book);
     }
-    
 }
