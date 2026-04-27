@@ -111,12 +111,14 @@ internal class Library
         Console.ReadKey();
         Console.WriteLine("\n \n \n \n \n");
         Console.Clear();
-        PrintAuthorTree();
+		Console.WriteLine("\x1b[3J");
+		PrintAuthorTree();
         Console.WriteLine("Press any key to continue...");
         Console.ReadKey();
         Console.WriteLine("\n \n \n \n \n");
         Console.Clear();
-        PrintPublisherTree();
+		Console.WriteLine("\x1b[3J");
+		PrintPublisherTree();
         Console.WriteLine("Press any key to continue...");
         Console.ReadKey();
         Console.WriteLine("\n \n \n \n \n");
