@@ -111,6 +111,7 @@ internal class Library
         Console.ReadKey();
         Console.WriteLine("\n \n \n \n \n");
         Console.Clear();
+		// I think this fixes my Console.Clear() issue: https://stackoverflow.com/questions/75471607/console-clear-doesnt-clean-up-the-whole-console
 		Console.WriteLine("\x1b[3J");
 		PrintAuthorTree();
         Console.WriteLine("Press any key to continue...");
