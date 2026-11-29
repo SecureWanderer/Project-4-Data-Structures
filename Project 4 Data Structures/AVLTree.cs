@@ -148,7 +148,7 @@ internal class AVLTree
         // Handles case of duplicate books (Will be rejected)
         else
         {
-            isInserted = false;
+            isInserted = true;
             return node;
         }
 
