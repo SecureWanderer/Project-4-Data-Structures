@@ -13,5 +13,7 @@
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
     </ItemGroup>
-
+    <ItemGroup>
+      <InternalsVisibleTo Include="Project4.Tests" />
+    </ItemGroup>
 </Project>
