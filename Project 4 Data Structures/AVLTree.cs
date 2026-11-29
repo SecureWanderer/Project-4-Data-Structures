@@ -104,7 +104,7 @@ internal class AVLTree
     ///     Inserts a Book object into the tree.
     /// </summary>
     /// <param name="book">The Book object to be inserted.</param>
-    /// <returns>True of successful; otherwise returns false</returns>
+    /// <returns>True if successful; otherwise returns false</returns>
     internal bool Insert(Book book)
     {
         Root = InsertLogic(Root, book, out var isInserted);
